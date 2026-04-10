@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>美阳门诊部 · 预约数据专业报表 V23</title>
+    <!-- 核心库 -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin=""></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin=""></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- 重新引入 Excel 解析库，用于解析导入的数据 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tw-script">
+        const initTailwind = () => {
+            if (window.tailwind) {
+                tailwind.config = {
+                    theme: {
+                        extend: {
+                            colors: {
+                                medical: {
+                                    50: '#f8fafc',
+                                    100: '#e0effe',
+                                    600: '#1e40af', 
+                                    800: '#1e40af',
+                                    900: '#122a7a', 
+                                    dark: '#0f172a',
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                setTimeout(initTailwind, 50);
+            }
+        };
+        initTailwind();
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+        .transition-all { transition: all 0.3s ease; }
+        
+        /* 自定义搜索框 placeholder 颜色 */
+        input::placeholder {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+        
+        /* 隐藏 search input 原生的清除按钮 */
+        input[type="search"]::-webkit-search-decoration,
+        input[type="search"]::-webkit-search-cancel-button,
+        input[type="search"]::-webkit-search-results-button,
+        input[type="search"]::-webkit-search-results-decoration {
+            -webkit-appearance: none;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.inset-y-0{top:0px;bottom:0px}.left-0{left:0px}.top-0{top:0px}.z-0{z-index:0}.z-10{z-index:10}.col-span-1{grid-column:span 1 / span 1}.col-span-2{grid-column:span 2 / span 2}.row-span-2{grid-row:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.ml-0\.5{margin-left:0.125rem}.ml-1{margin-left:0.25rem}.ml-1\.5{margin-left:0.375rem}.mt-2{margin-top:0.5rem}.mt-20{margin-top:5rem}.mt-auto{margin-top:auto}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-full{height:100%}.min-h-\[140px\]{min-height:140px}.min-h-screen{min-height:100vh}.w-1\.5{width:0.375rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-full{width:100%}.max-w-5xl{max-width:64rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.origin-left{transform-origin:left}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-x-5{column-gap:1.25rem}.gap-y-2{row-gap:0.5rem}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-l-2xl{border-top-left-radius:1rem;border-bottom-left-radius:1rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-100\/50{border-color:rgb(241 245 249 / 0.5)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/60{border-color:rgb(226 232 240 / 0.6)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.bg-\[\#f8fafc\]{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-medical-50\/60{background-color:rgb(248 250 252 / 0.6)}.bg-medical-800{--tw-bg-opacity:1;background-color:rgb(30 64 175 / var(--tw-bg-opacity, 1))}.bg-medical-900{--tw-bg-opacity:1;background-color:rgb(18 42 122 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-2\.5{padding-bottom:0.625rem}.pb-3{padding-bottom:0.75rem}.pb-8{padding-bottom:2rem}.pl-11{padding-left:2.75rem}.pl-3\.5{padding-left:0.875rem}.pr-4{padding-right:1rem}.pt-0\.5{padding-top:0.125rem}.pt-2{padding-top:0.5rem}.pt-8{padding-top:2rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[1\.15rem\]{font-size:1.15rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-\[13px\]{font-size:13px}.text-\[15px\]{font-size:15px}.text-\[16px\]{font-size:16px}.text-\[38px\]{font-size:38px}.text-\[40px\]{font-size:40px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-tight{letter-spacing:-0.025em}.tracking-tighter{letter-spacing:-0.05em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-\[\#3b82f6\]{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.text-\[\#6366f1\]{--tw-text-opacity:1;color:rgb(99 102 241 / var(--tw-text-opacity, 1))}.text-\[\#eab308\]{--tw-text-opacity:1;color:rgb(234 179 8 / var(--tw-text-opacity, 1))}.text-\[\#ec4899\]{--tw-text-opacity:1;color:rgb(236 72 153 / var(--tw-text-opacity, 1))}.text-\[\#f97316\]{--tw-text-opacity:1;color:rgb(249 115 22 / var(--tw-text-opacity, 1))}.text-medical-600{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.text-medical-800{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.text-medical-dark{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/60{color:rgb(255 255 255 / 0.6)}.text-white\/90{color:rgb(255 255 255 / 0.9)}.text-white\/40{color:rgb(255 255 255 / 0.4)}.opacity-30{opacity:0.3}.opacity-80{opacity:0.8}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-shadow{transition-property:box-shadow;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-1000{transition-duration:1000ms}.hover\:-translate-y-1:hover{--tw-translate-y:-0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-medical-900:hover{--tw-bg-opacity:1;background-color:rgb(18 42 122 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:shadow-lg:hover{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-transparent:focus{border-color:transparent}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-medical-800:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(30 64 175 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:w-96{width:24rem}.sm\:w-auto{width:auto}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}.sm\:p-8{padding:2rem}.sm\:text-left{text-align:left}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}}@media (min-width: 768px){.md\:col-span-1{grid-column:span 1 / span 1}.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-3{grid-column:span 3 / span 3}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-1{grid-column:span 1 / span 1}.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}}</style><style>.Po4BvhR1CK2tJaywJ6AN path {
+  fill: var(--icon-path-fill);
+}
+.Oz4yDjua3Qe6thqkZYf_ path {
+  transition: 0.2s all;
+}
+.Oz4yDjua3Qe6thqkZYf_:hover path {
+  fill: var(--icon-hover-fill);
+}
+</style><style>/* ！！！切勿直接改动该文件，该文件由 generator.ts 自动生成！！！ */
+/* !!! DONT MODIFY THIS FILE DIRECTLY, THIS FILE IS GENERATED BY generator.ts AUTOMATICALLY !!! */
+.ibW4Oa5B7s2zJKKZ4pCg {
+  user-select: none;
+}
+.AtqKyJetjrG4smuk35Np {
+  max-width: 346px;
+  width: auto;
+  height: 36px;
+  background-color: var(--quark-style-white-color, #fff);
+  padding-left: 10px;
+  padding-right: 4px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  border: 1px solid var(--quark-style-gray-20-color, rgba(6, 10, 38, 0.12));
+  box-shadow: 0 12px 32px -6px var(--quark-style-gray-30-fixed-color, rgba(6, 10, 38, 0.24));
+  border-radius: 10px;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .g6iGsZa_KHMeW2yICzQQ {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  margin-right: 6px;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .e4UXx38MPgfHdym_Lzt0 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  height: 28px;
+  padding: 0 6px;
+  margin-right: 2px;
+  border-radius: 6px;
+  column-gap: 4px;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .e4UXx38MPgfHdym_Lzt0:hover:not(.ibW4Oa5B7s2zJKKZ4pCg .kNOcXLDT_cCrcoY8LTm8) {
+  background: var(--quark-style-gray-10-color, rgba(6, 10, 38, 0.06));
+}
+.ibW4Oa5B7s2zJKKZ4pCg .kNOcXLDT_cCrcoY8LTm8 {
+  cursor: default;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .kNOcXLDT_cCrcoY8LTm8 .Va3czASiR9Zztyl_lD4M {
+  color: var(--quark-style-gray-40-color, rgba(6, 10, 38, 0.4)) !important;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .e4UXx38MPgfHdym_Lzt0 .Va3czASiR9Zztyl_lD4M {
+  font-size: 12px;
+  color: var(--quark-style-gray-color, #060A26);
+  line-height: 16px;
+  white-space: nowrap;
+  position: relative;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .llw0qsmiI_08u93bFdNg {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  overflow: visible !important;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .LEo8kpqIERehkv8AhAfG {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 6px;
+  overflow: visible !important;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .LEo8kpqIERehkv8AhAfG:hover {
+  background: var(--quark-style-gray-10-color, rgba(6, 10, 38, 0.06));
+}
+.ibW4Oa5B7s2zJKKZ4pCg .zoNmooxAnbLEJSN8m1Jg {
+  box-sizing: border-box;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 110px;
+  max-height: 136px;
+  height: auto;
+  top: 36px;
+  right: -5px;
+  padding: 4px 0;
+  background-color: var(--quark-style-white-color, #fff);
+  border: 1px solid var(--quark-style-gray-20-color, rgba(6, 10, 38, 0.12));
+  box-shadow: 0 4px 16px -6px var(--quark-style-gray-20-fixed-color, rgba(6, 10, 38, 0.12));
+  border-radius: 8px;
+  overflow: visible !important;
+  row-gap: 4px;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .O1imPofna4elG_8NcQnR {
+  top: -77px;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .mdH0IY7jS3Swn5vdX6tz {
+  width: 102px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  column-gap: 8px;
+  border-radius: 6px;
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .mdH0IY7jS3Swn5vdX6tz:hover:not(.ibW4Oa5B7s2zJKKZ4pCg .dEdHLVmn_L2GAzb_cmwt) {
+  background: var(--quark-style-gray-10-color, rgba(6, 10, 38, 0.06));
+}
+.ibW4Oa5B7s2zJKKZ4pCg .dEdHLVmn_L2GAzb_cmwt {
+  cursor: default;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .dEdHLVmn_L2GAzb_cmwt .zEraruudgjR2MToGu4Kw {
+  color: var(--quark-style-gray-40-color, rgba(6, 10, 38, 0.4)) !important;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .XfCMwvO0DsqFCeyzPYP2 {
+  width: 16px;
+  height: 16px;
+}
+.ibW4Oa5B7s2zJKKZ4pCg .zEraruudgjR2MToGu4Kw {
+  font-size: 12px;
+  color: var(--quark-style-gray-color, #060A26);
+}
+.ibW4Oa5B7s2zJKKZ4pCg .KZeoAuXbMIkWzOT4PcH5 {
+  width: 100%;
+  height: 1px;
+  background: var(--quark-style-gray-10-color, rgba(6, 10, 38, 0.06));
+}
+.ZL32C_XdLL8UQRZ3zObd {
+  display: flex;
+  align-items: center;
+}
+.u5llx7cIQZLdrjP5Vag1 {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 16px;
+  cursor: pointer;
+  margin-right: 12px;
+  background: var(--quark-style-gray-60-color, rgba(6, 10, 38, 0.6));
+}
+.ZL32C_XdLL8UQRZ3zObd .LEo8kpqIERehkv8AhAfG {
+  border-radius: 16px !important;
+  background: var(--quark-style-gray-60-color, rgba(6, 10, 38, 0.6)) !important;
+}
+.ZL32C_XdLL8UQRZ3zObd .zoNmooxAnbLEJSN8m1Jg {
+  right: 0 !important;
+}
+.ZL32C_XdLL8UQRZ3zObd {
+  overflow: visible !important;
+}
+</style></head>
+<body class="bg-[#f8fafc]">
+    <!-- 【核心数据层】：这块区域将被系统自动重写替换 -->
+    <script id="app-data" type="text/plain">
+预约项目报表（新）										
+体检分院名称	预约到检日期	上/下午	体检项目	商品名称	预约人数	男性客户	女性客户	老龄客户	VIP客户	SVIP客户
+上海美阳门诊部有限公司	2026-04-15	上午	尿肌酐测定	"尿肌酐测定	"	3	1	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	数字云胶片三项（DR套组）	"数字云胶片三项（DR、MRI、CT）	"	25	11	14	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	胸部低剂量螺旋CT	胸部CT平扫	56	28	28	7	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	颈椎CT平扫（不出片）	CT平扫(颈椎)	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	胸部低剂量螺旋CT(不出片）	胸部CT平扫	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	CT骨密度分析	骨密度CT检查	25	11	14	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	头颅CT平扫	CT头部平扫	10	4	6	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	颈椎CT平扫	CT平扫(颈椎)	7	2	5	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	腰椎侧位DR(不出片)	腰椎侧位检查	5	3	2	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	颈椎侧位DR(不出片)	颈椎侧位检查	28	13	15	4	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	胸部正位DR(不出片)	胸部正位检查	54	22	32	5	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	头颅MRI平扫(不出片)	头部核磁深度检查	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	脑容积MRI平扫(不出片)	脑容积MRI平扫	10	3	7	0	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	头颅MRI平扫	头部核磁深度检查	8	3	5	0	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	头颅MRI平扫(不出片)	核磁共振（头部）	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	一般检查	一般检查(1)	93	40	53	12	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	体内脂肪测定	体内脂肪测定	3	1	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	一般检查2	一般检查	23	11	12	2	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	团检快递费	团检快递费	10	6	4	3	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	总检	总检	119	51	68	15	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	采血及采血材料费	检验项目采血	117	51	66	15	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	快递费	快递费	3	0	3	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	体检异常便捷就医通道	就医咨询绿通服务	26	11	15	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	重大疾病保障	重大疾病保障	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	团检纸质报告	团检纸质报告	14	6	8	5	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	异常指标复查金（200元）	异常指标复查金	25	11	14	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	AI-MDT多学科专家会诊服务健康指导版	AI-MDT多学科专家会诊服务健康指导版	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	内科常规检查	内科检查	95	41	54	14	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	头颈部红外热成像	头颈部红外热成像检查	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	糖尿病无创检测	糖尿病无创检测	26	11	15	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	肝脏瞬时弹性成像检查	数字化肝超	4	2	2	0	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	经颅多普勒	经颅多谱勒（TCD）	24	10	14	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	超声骨密度检测	骨密度超声	22	12	10	2	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	动脉硬化检测	动脉硬化	33	16	17	5	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	口腔科常规检查	口腔科	18	8	10	5	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	外科常规检查(男)	外科（男）	42	42	0	8	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	外科常规检查(女)	外科（女）	55	0	55	6	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	宫颈刮片	宫颈刮片	9	0	9	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	液基薄层细胞学检测	液基薄层细胞学检测（TCT）	34	0	34	3	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	白带常规	白带常规（必选）	43	0	43	5	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	妇科常规检查(已婚)	妇科常规检查（必选）	43	0	43	5	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	人乳头瘤病毒(HPV)核酸分型检测（B)	HPV基因分型（27分型DNA检测）	13	0	13	1	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	人乳头瘤病毒(HPV)核酸检测（B）	HPV-DNA(16/18)	5	0	5	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	常规心电图检查(12导联)	心电图	116	51	65	14	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	早餐	材料1	105	45	60	15	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	早餐	免费早餐	8	6	2	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	粪便隐血试验（定性）	大便潜血（定性）	3	1	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	早期肾损伤三项	ACR	4	1	3	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	粪便常规	大便常规5项	3	1	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	粪便隐血试验（定量）	粪便隐血（定量）	4	2	2	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	大便隐血检测试剂盒（胶体金法）定性	大便隐血检测(居家自检)	7	2	5	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	尿常规	尿常规	116	51	65	14	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	醛固酮测定	醛固酮	10	2	8	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	动脉粥样硬化指数(计算值)	动脉粥样硬化指数(1-4必选）	8	4	4	2	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	人去唾液酸糖蛋白受体片段测定	人去唾液酸糖蛋白受体片段sH2a	3	1	2	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清铁蛋白测定	血清铁蛋白（SF）测定	11	2	9	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清球蛋白(计算值)	血清球蛋白(GLO)	8	7	1	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血常规-5分类	血常规（五分类）	115	51	64	14	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清尿素测定	血清尿素（必选）	83	38	45	9	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	游离前列腺特异性抗原测定	游离前列腺特异性抗原（F-PSA）	6	6	0	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清胆碱酯酶测定	血清胆碱酯酶	2	0	2	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	乙型肝炎表面抗原测定（定性）	乙肝表面抗原	1	1	0	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清乳酸脱氢酶测定	血清乳酸脱氢酶（LDH）	10	5	5	4	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	糖链抗原242测定	糖链抗原242（CA242)	2	1	1	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	甲胎蛋白测定（定量）	甲胎蛋白（AFP）定量	46	21	25	7	3	0
+上海美阳门诊部有限公司	2026-04-15	上午	血脂九项	血脂九项（1-9）	22	8	14	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	糖链抗原72-4测定	糖链抗原72-4（CA72-4）	7	6	1	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	性激素六项	女性性激素六项	1	0	1	0	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	骨钙素N端中分子片段测定	骨钙素-N端肽测定	11	2	9	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血浆肾素活性测定	肾素	10	2	8	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清天门冬氨酸氨基转移酶测定	血清天门冬氨酸氨基转移酶（AST）	55	23	32	7	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	动脉粥样硬化指数(计算值)	5.动脉粥样硬化指数(1-4必选）	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	女性肿瘤标志物4项	肿瘤标志物联合检测四项（女)	3	0	3	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	神经元特异烯醇化酶测定	神经元特异性烯醇化酶（NSE）	11	6	5	1	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	甲状腺功能3项	甲状腺功能三项（T3T4TSH）	31	14	17	6	3	0
+上海美阳门诊部有限公司	2026-04-15	上午	糖化血红蛋白测定（HPLC法）	糖化血红蛋白（HbA1c）	37	17	20	4	3	0
+上海美阳门诊部有限公司	2026-04-15	上午	EB病毒早期抗原IgA抗体测定	EB病毒早期抗原IgA抗体(EBV-EA-IgA)	2	0	2	1	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	血同型半胱氨酸测定	同型半胱氨酸(HCY)	35	14	21	2	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清直接胆红素测定(结合胆红素)	血清直接胆红素(D-BIL)	4	2	2	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	男性肿瘤标志物12项（O）	男性肿瘤标志物12项（O）	8	8	0	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	甲状腺功能五项	甲状腺功能全套（T3.T4.FT3.FT4.TSH)	14	5	9	0	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	血一氧化氮分析	血液NO(一氧化氮)	3	1	2	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	乙肝两对半定性		1	1	0	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清肌酸激酶测定	肌酸激酶（CK）	10	5	5	4	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	幽门螺杆菌抗体测定 	幽门螺旋杆菌检测(血液)	14	7	7	1	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	细胞角蛋白19片段测定	细胞角蛋白19片段(CYFRA211)	4	3	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	女性肿瘤标志物12项（O）	女性肿瘤标志物12项（O）	11	0	11	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	肿瘤标志物四项（F）	肿瘤男四项	3	3	0	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	可溶性生长刺激表达基因2蛋白检测	可溶性生长刺激表达基因2蛋白(SST2)	3	1	2	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	空腹血糖测定	空腹血糖(FPG)	111	51	60	13	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	糖链抗原125测定	糖链抗原125（CA125）	11	0	11	2	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清促甲状腺激素测定	促甲状腺激素(TSH)	6	1	5	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	心肌酶3项	心肌酶三项（CK、LDH、α-HBDH）	10	4	6	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	抗链球菌溶血素O测定	抗“O”	5	1	4	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清游离甲状腺素测定	FT4	5	1	4	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清γ-谷氨酰基转移酶测定	血清γ-谷氨酰基转移酶(γ-GT)	52	22	30	7	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清丙氨酸氨基转移酶测定	血清丙氨酸氨基转移酶(ALT)	63	26	37	8	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血流变	血流变	37	16	21	3	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	脂联素测定	脂联素	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清尿酸测定	血清尿酸	77	34	43	8	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	特异性生长因子测定	肿瘤特异性生长因子(TSGF)	5	2	3	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	免疫球蛋白三项	免疫球蛋白(IgGIgAIgM)	3	1	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	癌胚抗原测定（定量）	癌胚抗原（CEA）定量	42	20	22	7	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清总胆红素测定	血清总胆红素(T-BIL)	13	6	7	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	天门冬氨酸/丙氨酸氨基转移酶(计算值)	AST/ALT	2	2	0	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清胱抑素C测定	血清胱抑素C（Cys-C）	16	5	11	0	3	0
+上海美阳门诊部有限公司	2026-04-15	上午	红细胞沉降率	血沉（ESR）	9	2	7	1	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清总蛋白测定	血清总蛋白（TP）	8	7	1	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清肌酐测定	血清肌酐（必选）	82	37	45	8	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清低密度脂蛋白胆固醇测定	4.低密度脂蛋白胆固醇(LDL-C)	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清载脂蛋白A1测定	6.载脂蛋白A1	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	缺血修饰白蛋白测定	缺血修饰白蛋白（IMA）	19	8	11	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	糖链抗原15-3测定	糖链抗原15-3（CA15-3）	10	0	10	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清碱性磷酸酶测定	血清碱性磷酸酶(ALP)	37	18	19	5	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清高密度脂蛋白胆固醇测定	3.高密度脂蛋白胆固醇(HDL-C)	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清总胆固醇测定	总胆固醇(TC)	80	38	42	10	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	肝功能11项	肝功能11项	51	25	26	5	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清白蛋白测定	血清白蛋白(ALB)	8	7	1	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	肿瘤标志物12项（G）男性	肿瘤12项检测（男）	5	5	0	2	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	总铁结合力四项检测（B）	总铁结合力（TIBC）	1	1	0	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	人β淀粉样蛋白1-42测定	人β淀粉样蛋白1-42(Aβ1-42)	3	1	2	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	肿瘤标志物12项（F）女性	肿瘤12项检测（女）	6	0	6	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	女性肿瘤标志物8项（B）	T8（女）	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清总胆固醇测定	1.总胆固醇(TC)	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	25-羟基维生素D测定	25羟基维生素D	3	1	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	胃功能三项	胃蛋白酶原Ⅰ（PGⅠ）、胃蛋白酶原Ⅱ（PGⅡ）、PGⅠ/PGⅡ比值	29	11	18	3	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	载脂蛋白A1/载脂蛋白B(计算值)	载脂蛋白A1/载脂蛋白B	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清低密度脂蛋白胆固醇测定	低密度脂蛋白胆固醇(LDL-C)	52	27	25	6	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	血脂五项	血脂五项（1-5）	7	4	3	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	女性肿瘤标志物六项 （B）	肿瘤六项（女）	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清α羟基丁酸脱氢酶测定	血清α羟基丁酸脱氢酶（α-HBDH）	8	3	5	4	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清游离三碘甲状原氨酸测定	FT3	5	1	4	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	脂蛋白a测定	9.脂蛋白aLP(a）	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	超敏C反应蛋白测定	超敏C反应蛋白(hs-CRP)	5	2	3	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清间接胆红素(计算值)(非结合胆红素)	血清间接胆红素(I-BIL)	4	2	2	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清纤维连接蛋白测定	纤维结合蛋白检测FN	11	2	9	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	鳞状细胞癌相关抗原测定	鳞状细胞癌抗原(SCC)	3	1	2	0	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	肾功能3项	尿素氮（BUN）、肌酐（Cr）、尿酸（UA）	31	13	18	4	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	肿瘤标志物五项(A)女性	肿瘤5项检测（C5女）	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	糖链抗原50测定	糖链抗原CA50	5	4	1	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清高密度脂蛋白胆固醇测定	高密度脂蛋白胆固醇(HDL-C)	52	27	25	6	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清肌酸激酶同工酶测定	CK-MB同功酶	7	4	3	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	空腹血清C肽测定	C-肽	5	3	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	小而密低密度脂蛋白胆固醇测定	小而密低密度脂蛋白胆固醇（sdLDL-C）	12	3	9	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	总前列腺特异性抗原测定	前列腺特异性抗原(T-PSA)	11	11	0	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清胰岛素测定	胰岛素测定（INS）	4	2	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	白蛋白/球蛋白(计算值)	白/球比值(ALB/GLO)	7	6	1	2	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清甘油三酯测定	2.甘油三脂（TG）	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	脂蛋白a测定	脂蛋白aLP(a）	3	1	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清甘油三酯测定	甘油三脂（TG）	80	38	42	10	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	男性肿瘤标志物六项	男性肿瘤5项检测	1	1	0	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	糖链抗原19-9测定	糖链抗原19-9（CA19-9）	14	9	5	4	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清唾液酸测定	血清唾液酸酶检测SA	26	11	15	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	肿瘤标志物六项（男）（I）	肿瘤六项（男）	1	1	0	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	醛固酮/肾素活性(计算值)	ARR比值	10	2	8	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	类风湿因子测定	类风湿因子（RF）	10	6	4	3	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	胃泌素17测定	胃泌素17（G-17）	19	8	11	1	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	Septin9基因甲基化检测(电子版)	(血液)Septin9无创大肠癌早期筛查	8	2	6	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清载脂蛋白A1测定	载脂蛋白A1	3	0	3	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清载脂蛋白B测定	7.载脂蛋白B	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	血清载脂蛋白B测定	载脂蛋白B	3	0	3	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	外眼检查	眼科检查(外眼)(必选）	46	18	28	10	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	眼科检查(外眼、眼压、眼底照相、色觉、视力)	眼科检查（视力、辨色力、外眼、眼压、眼底照相）	1	1	0	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	眼底照相	眼底照相	46	22	24	4	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	色觉检查	辨色力检查	22	5	17	5	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	非接触眼压检查	眼压检查	39	17	22	6	3	0
+上海美阳门诊部有限公司	2026-04-15	上午	耳鼻喉检查	耳鼻喉检查（1）	80	34	46	9	3	0
+上海美阳门诊部有限公司	2026-04-15	上午	音叉测听	音叉测听	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	碳13尿素呼气试验	幽门螺旋杆菌检查(C-13)	7	3	4	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	肺功能	肺功能	3	1	2	0	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	碳14尿素呼气试验	幽门螺旋杆菌检查(C-14)（哈气）	48	22	26	4	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	胶囊胃镜	胶囊胃镜	1	0	1	0	0	0
+上海美阳门诊部有限公司	2026-04-15	上午	视力检查	视力检查(必选）	83	35	48	11	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	妇科彩超（经阴道）	阴道超声	43	0	43	5	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	膀胱、输尿管彩超	膀胱、输尿管	3	3	0	0	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	肝胆脾胰双肾彩超	肝胆脾胰肾彩超	105	49	56	12	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	甲状腺彩超	甲状腺超声	98	46	52	10	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	经腹子宫附件彩超	经腹子宫附件彩超	13	0	13	0	1	0
+上海美阳门诊部有限公司	2026-04-15	上午	心脏彩超	心脏超声检查	24	9	15	3	3	0
+上海美阳门诊部有限公司	2026-04-15	上午	颈动脉彩超	颈动脉彩超检查	33	14	19	7	4	0
+上海美阳门诊部有限公司	2026-04-15	上午	前列腺彩超	前列腺超声	47	47	0	7	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	乳腺超声	双侧乳房超声	52	0	52	4	2	0
+上海美阳门诊部有限公司	2026-04-15	上午	乳腺钼靶（不出片）	乳腺钼靶X光片	1	0	1	0	0	0
+</script>
+
+    <div id="root"></div>
+
+    <script id="main-script" type="text/babel">
+        const { useState, useMemo, useRef, useEffect } = React;
+
+        const Icons = {
+            Total: () => <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>,
+            Male: () => <svg className="w-6 h-6 text-[#3b82f6]" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>,
+            Female: () => <svg className="w-6 h-6 text-[#ec4899]" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>,
+            Elder: () => <svg className="w-6 h-6 text-[#f97316]" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" /></svg>,
+            VIP: () => <svg className="w-7 h-7 text-[#eab308]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>,
+            Group: () => <svg className="w-6 h-6 text-[#6366f1]" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3.005 3.005 0 013.75-2.906z" /></svg>
+        };
+
+        function App() {
+            // 系统初始化时，直接从上方 script 标签里提取数据
+            const [csvData, setCsvData] = useState(() => {
+                const dataElement = document.getElementById('app-data');
+                return dataElement ? dataElement.textContent.trim() : '';
+            });
+            const [searchTerm, setSearchTerm] = useState('');
+            const resultsRef = useRef(null); 
+
+            // 解析导入的 Excel 或系统自带的数据
+            const parsedData = useMemo(() => {
+                const lines = csvData.trim().split('\n');
+                if (lines.length < 2) return [];
+                let headerIndex = 0;
+                for (let i = 0; i < Math.min(5, lines.length); i++) {
+                    if (lines[i].includes('体检项目') && lines[i].includes('预约人数')) { headerIndex = i; break; }
+                }
+                
+                const separator = lines[headerIndex].includes('\t') ? '\t' : ',';
+                const headers = lines[headerIndex].split(separator).map(h => h.trim().replace(/"/g, ''));
+                
+                const data = [];
+                for (let i = headerIndex + 1; i < lines.length; i++) {
+                    if (!lines[i].trim()) continue;
+                    const row = lines[i].split(separator).map(cell => cell.trim().replace(/"/g, ''));
+                    const rowObj = {};
+                    headers.forEach((h, index) => { rowObj[h] = row[index] || ''; });
+                    data.push(rowObj);
+                }
+                return data;
+            }, [csvData]);
+            
+            // 自动提取预约日期，格式化为例如: 2026-4-10
+            const reportDate = useMemo(() => {
+                if (parsedData.length === 0) return '';
+                const validRow = parsedData.find(row => row['预约到检日期'] && row['预约到检日期'].trim() !== '');
+                if (validRow) {
+                    let dateStr = validRow['预约到检日期'].trim();
+                    // 格式化日期，将 "2026-04-10" 或 "2026/04/10" 优化成 "2026-4-10"
+                    dateStr = dateStr.replace(/-0(\d)/g, '-$1').replace(/\//g, '-');
+                    return dateStr;
+                }
+                return '';
+            }, [parsedData]);
+
+            // 数据清洗和分类统计
+            const { kpis, tableData } = useMemo(() => {
+                const metrics = { total: 0, male: 0, female: 0, elder: 0, vip: 0, group: 0 };
+                const categoriesMap = {};
+                parsedData.forEach(row => {
+                    const itemName = row['体检项目'] || '';
+                    const productName = row['商品名称'] || '';
+                    const count = parseInt(row['预约人数'], 10) || 0;
+                    
+                    if (itemName === '总检' || productName === '总检') {
+                        metrics.total += count;
+                        metrics.male += parseInt(row['男性客户'], 10) || 0;
+                        metrics.female += parseInt(row['女性客户'], 10) || 0;
+                        metrics.elder += parseInt(row['老龄客户'], 10) || 0;
+                        metrics.vip += (parseInt(row['VIP客户'], 10) || 0) + (parseInt(row['SVIP客户'], 10) || 0);
+                    }
+                    if (itemName === '团检' || productName === '团检') { metrics.group += count; }
+                    
+                    const nameStr = `${itemName}|${productName}`;
+                    const isBaseExcluded = /胶片|CT骨密度|骨密度CT|脑容积MRI/i.test(nameStr);
+                    const hasBloodOrUrine = /血|尿/i.test(nameStr);
+                    const isAnatomyExempt = /输尿管|尿道|血管|血压|血氧|血流|碳13|碳14|呼气|缺血|充血/i.test(nameStr);
+                    if (isBaseExcluded || (hasBloodOrUrine && !isAnatomyExempt)) return;
+
+                    let category = null;
+                    if (/糖尿病无创|动脉硬化|经颅多普勒|肝脏瞬时|超声骨密度/i.test(nameStr)) category = '功能科';
+                    else if (/彩超|超声/i.test(nameStr)) category = '超声检查 (彩超)';
+                    else if (/CT/i.test(nameStr) && !/TCT/i.test(nameStr)) category = '影像科CT'; 
+                    else if (/核磁|MRI|MRA|乳腺钼靶/i.test(nameStr)) category = '影像科MR&MG'; 
+                    else if (/DR|X线|X光|胸片|平片|摄片|正侧位|正位片/i.test(nameStr)) category = '影像科DR'; 
+                    else if (/肺功能|碳13|碳14/i.test(nameStr)) category = '呼气';
+                    else if (/眼|视力|视觉|色觉|辨色|裂隙灯/i.test(nameStr)) category = '眼科';
+                    else if (/外科/i.test(nameStr)) category = '外科';
+                    else if (/内科/i.test(nameStr)) category = '内科';
+                    else if (/口腔|牙|齿/i.test(nameStr)) category = '口腔科';
+                    else if (/妇科|TCT|液基薄层|宫颈/i.test(nameStr)) category = '妇科';
+                    else if (/耳鼻喉/i.test(nameStr)) category = '耳鼻喉';
+                    else if (/心电图/i.test(nameStr)) category = '心电图';
+                    else if (/一般检/i.test(nameStr)) category = '一般检';
+
+                    if (category && count > 0) {
+                        if (!categoriesMap[category]) { categoriesMap[category] = { total: 0, itemsMap: {} }; }
+                        categoriesMap[category].total += count;
+                        const displayItemName = itemName || productName || '未知明细';
+                        categoriesMap[category].itemsMap[displayItemName] = (categoriesMap[category].itemsMap[displayItemName] || 0) + count;
+                    }
+                });
+
+                const departmentOrder = { '一般检': 1, '内科': 2, '外科': 3, '眼科': 4, '耳鼻喉': 5, '口腔科': 6, '妇科': 7, '心电图': 8, '超声检查 (彩超)': 9, '影像科DR': 10, '影像科CT': 11, '影像科MR&MG': 12, '呼气': 13, '功能科': 14 };
+                const sorted = Object.keys(categoriesMap).map(catKey => ({
+                    category: catKey,
+                    total: categoriesMap[catKey].total,
+                    items: Object.keys(categoriesMap[catKey].itemsMap).map(iKey => ({ name: iKey, count: categoriesMap[catKey].itemsMap[iKey] })).sort((a,b) => b.count-a.count)
+                })).sort((a,b) => (departmentOrder[a.category] || 99) - (departmentOrder[b.category] || 99));
+
+                return { kpis: metrics, tableData: sorted };
+            }, [parsedData]);
+
+            const maxCategoryTotal = useMemo(() => {
+                if (tableData.length === 0) return 1;
+                return Math.max(...tableData.map(d => d.total));
+            }, [tableData]);
+
+            // 搜索过滤逻辑
+            const filteredTableData = useMemo(() => {
+                if (!searchTerm.trim()) return tableData;
+                const term = searchTerm.toLowerCase();
+                return tableData.filter(row => 
+                    row.category.toLowerCase().includes(term) || 
+                    row.items.some(item => item.name.toLowerCase().includes(term))
+                );
+            }, [tableData, searchTerm]);
+
+            // 监听表单提交（支持手机端原生搜索按钮）
+            const handleSearchSubmit = (e) => {
+                e.preventDefault();
+                const activeElement = document.activeElement;
+                if (activeElement) {
+                    activeElement.blur();
+                }
+
+                setTimeout(() => {
+                    if (resultsRef.current) {
+                        const offset = 20; 
+                        const elementPosition = resultsRef.current.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - offset;
+
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: "smooth"
+                        });
+                    }
+                }, 150);
+            };
+
+            // 核心繁衍功能 1：导入并解析最新 Excel
+            const handleFileUpload = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    try {
+                        const workbook = XLSX.read(evt.target.result, { type: 'array' });
+                        const sheetName = workbook.SheetNames[0];
+                        // 转为带有 Tab 分隔的文字，保证数据干净
+                        const newCsvStr = XLSX.utils.sheet_to_csv(workbook.Sheets[sheetName], { FS: '\t' });
+                        setCsvData(newCsvStr);
+                        alert("✅ 数据导入成功！\n\n请检查页面数据是否更新。如果确认无误，请点击【导出最新分享版 (HTML)】进行保存。");
+                    } catch (error) {
+                        alert("❌ 文件解析失败，请确保导入的是有效的 Excel (.xlsx, .xls) 文件。");
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+                e.target.value = '';
+            };
+
+            // 核心繁衍功能 2：将最新数据打包并下载出一个新网页
+            const handleExportHTML = () => {
+                const clone = document.cloneNode(true);
+                const rootDiv = clone.getElementById('root');
+                if (rootDiv) rootDiv.innerHTML = '';
+                const dataScript = clone.getElementById('app-data');
+                if (dataScript) dataScript.textContent = '\n' + csvData + '\n';
+                
+                const twStyle = clone.getElementById('tailwind-play-cdn');
+                if (twStyle) twStyle.remove();
+                
+                const scripts = clone.querySelectorAll('script');
+                scripts.forEach(s => {
+                    if (!s.id && !s.src) {
+                        s.remove();
+                    }
+                });
+
+                const htmlStr = "<!DOCTYPE html>\n" + clone.documentElement.outerHTML;
+                const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                
+                // 文件名自动使用预约日期
+                const fileNameDate = reportDate || new Date().toLocaleDateString().replace(/\//g, '-');
+                a.download = `美阳预约看板_${fileNameDate}.html`;
+                
+                a.click();
+                URL.revokeObjectURL(url);
+            };
+
+            return (
+                <div className="min-h-screen p-4 sm:p-8 transition-all max-w-5xl mx-auto flex flex-col">
+                    <div className="flex-grow">
+                        {/* Header */}
+                        <div className="flex flex-col sm:flex-row justify-between items-center sm:items-end mb-10 gap-6">
+                            <div className="flex items-center gap-6 w-full sm:w-auto text-center sm:text-left">
+                                <div className="w-full">
+                                    <h1 className="text-2xl sm:text-3xl font-black text-medical-dark tracking-tight leading-none">
+                                        上海美阳门诊部
+                                        {reportDate && <span className="text-medical-800 ml-1">{reportDate}日</span>}
+                                        {reportDate && '预约人数'}
+                                    </h1>
+                                    <p className="text-[12px] text-medical-600 font-bold mt-2 uppercase tracking-[0.2em] opacity-80 italic font-mono">Medical Appointment Intelligence</p>
+                                </div>
+                            </div>
+
+                            {/* Search Bar */}
+                            <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-96">
+                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                                    <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                    </svg>
+                                </div>
+                                <input 
+                                    type="search" 
+                                    placeholder="输入科室快速定位查看科室预约人数" 
+                                    className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-medical-800 focus:border-transparent shadow-sm text-slate-800 transition-all"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </form>
+                        </div>
+
+                        {/* KPI Section */}
+                        <div className="kpi-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5 mb-12">
+                            <div className="col-span-2 md:col-span-3 lg:col-span-2 row-span-2 h-full">
+                                <KpiItem 
+                                    title="预约总人数" 
+                                    color="blue-solid" 
+                                    icon={<Icons.Total />}
+                                    splitData={kpis.group > 0 ? { total: kpis.total, group: kpis.group } : null}
+                                    value={kpis.total}
+                                    className="h-full shadow-xl"
+                                />
+                            </div>
+                            <KpiItem className="col-span-1" title="男性客户" icon={<Icons.Male />} value={kpis.male} color="clean"/>
+                            <KpiItem className="col-span-1" title="女性客户" icon={<Icons.Female />} value={kpis.female} color="clean"/>
+                            <KpiItem className="col-span-1 md:col-span-1 lg:col-span-1" title="老龄客户" icon={<Icons.Elder />} value={kpis.elder} color="clean"/>
+                            <KpiItem className="col-span-1 md:col-span-1 lg:col-span-1" title="VIP 客户" icon={<Icons.VIP />} value={kpis.vip} color="clean"/>
+                            <KpiItem className="col-span-2 md:col-span-2 lg:col-span-1" title="团检总量" icon={<Icons.Group />} value={kpis.group} color="clean"/>
+                        </div>
+
+                        {/* Waterfall Breakdown Section */}
+                        <div className="space-y-5 max-w-5xl mx-auto" ref={resultsRef}>
+                            <div className="flex items-center justify-between px-1 mb-4 text-medical-dark border-b-2 border-slate-200/60 pb-3">
+                                <span className="font-black text-xl flex items-center gap-2.5">
+                                    <div className="w-1.5 h-5 bg-medical-800 rounded-full"></div>
+                                    预约科室明细看板
+                                </span>
+                                <span className="text-[10px] font-bold opacity-30 tracking-widest italic font-mono uppercase"> waterfall breakdown display</span>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                {filteredTableData.length > 0 ? filteredTableData.map((row, idx) => {
+                                    const isRedundant = row.items.length === 1 && row.items[0].count === row.total;
+                                    const widthPercent = (row.total / maxCategoryTotal) * 100;
+
+                                    return (
+                                        <div key={idx} className="relative bg-white rounded-2xl p-6 shadow-sm border border-slate-100 overflow-hidden group hover:shadow-md transition-shadow">
+                                            <div 
+                                                className="absolute top-0 left-0 h-full bg-medical-50/60 transition-all duration-1000 origin-left z-0" 
+                                                style={{width: `${widthPercent}%`}}
+                                            ></div>
+                                            
+                                            <div className="absolute top-0 left-0 w-1.5 h-full bg-medical-800 z-10 rounded-l-2xl"></div>
+
+                                            <div className="relative z-10 flex flex-col justify-between h-full">
+                                                <div className="flex justify-between items-start mb-4">
+                                                    <h3 className="text-[1.15rem] font-black text-slate-800 flex items-center gap-3">
+                                                        {row.category}
+                                                    </h3>
+                                                    <div className="flex items-baseline gap-1">
+                                                        <span className="text-3xl font-black text-medical-dark tracking-tighter">{row.total}</span>
+                                                        <span className="text-[10px] font-bold text-slate-400 uppercase ml-0.5">项次</span>
+                                                    </div>
+                                                </div>
+
+                                                {!isRedundant ? (
+                                                    <div className="flex flex-wrap gap-x-5 gap-y-2 mt-auto pt-2 border-t border-slate-100/50">
+                                                        {row.items.map((item, i) => (
+                                                            <div key={i} className="flex items-center gap-2">
+                                                                <span className="text-[13px] font-medium text-slate-500">{item.name}</span>
+                                                                <span className="text-[12px] font-bold text-medical-800 bg-white shadow-sm border border-slate-100 px-1.5 py-0.5 rounded-md">
+                                                                    {item.count}
+                                                                </span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                ) : (
+                                                    <div className="mt-auto pt-2 text-[12px] text-slate-400 font-medium tracking-wide">
+                                                        单一项目直通
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                }) : (
+                                    <div className="col-span-1 md:col-span-2 text-center py-16 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200 font-bold text-sm">
+                                        没有搜到“<span className="text-medical-800">{searchTerm}</span>”相关的科室，请换个词试试
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Footer 管理入口：这个只会给操作者使用 */}
+                    <div className="mt-20 pt-8 border-t border-slate-200/60 pb-8 text-center">
+                        <div className="flex flex-col items-center justify-center gap-4">
+                            <span className="text-[11px] font-bold text-slate-400 tracking-wider uppercase mb-1">👇 运营人员通道：快速更新报表数据 👇</span>
+                            <div className="flex flex-wrap justify-center gap-3">
+                                <label className="cursor-pointer px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 shadow-sm border border-slate-200">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                    1. 导入 Excel 数据
+                                    <input type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={handleFileUpload} />
+                                </label>
+                                <button onClick={handleExportHTML} className="px-5 py-2.5 bg-medical-800 hover:bg-medical-900 text-white rounded-xl text-sm font-bold transition-all flex items-center gap-2 shadow-md hover:shadow-lg">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    2. 导出最新分享版 (HTML)
+                                </button>
+                            </div>
+                            <p className="text-[10px] text-slate-400 mt-2">提示：导入新的 Excel 文件后，系统会瞬间打包好所有数据。点击“导出”即可获得一个可以直接发到微信里让团队浏览的新网页。</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function KpiItem({ title, value, color, icon, splitData = null, className = "" }) {
+            const isSolid = color === 'blue-solid';
+            
+            const styleClass = isSolid 
+                ? "bg-medical-900 text-white" 
+                : "bg-white border border-slate-100/50 shadow-sm";
+
+            return (
+                <div className={`rounded-3xl p-5 flex flex-col transition-all min-h-[140px] hover:-translate-y-1 ${styleClass} ${className}`}>
+                    <div className="flex items-center gap-2 mb-2">
+                        <div className="flex-shrink-0">{icon}</div>
+                        <span className={`whitespace-nowrap text-[16px] font-black uppercase tracking-wide ${isSolid ? 'text-white/90' : 'text-slate-600'}`}>
+                            {title}
+                        </span>
+                    </div>
+                    
+                    {splitData ? (
+                        <div className="flex flex-col gap-4 mt-auto w-full">
+                            <div className="flex justify-between items-baseline border-b border-white/10 pb-2.5">
+                                <span className="text-[15px] font-medium text-white/60">总检人数</span>
+                                <span className="text-[38px] font-black leading-none tracking-tighter">{splitData.total}</span>
+                            </div>
+                            <div className="flex justify-between items-baseline pt-0.5">
+                                <span className="text-[15px] font-medium text-white/60">团检人数</span>
+                                <span className="text-[38px] font-black leading-none tracking-tighter">{splitData.group}</span>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="flex-1 flex flex-col items-center justify-center mt-2">
+                            <div className={`flex items-baseline justify-center whitespace-nowrap text-[40px] font-black tracking-tighter leading-none ${isSolid ? 'text-white' : 'text-slate-800'}`}>
+                                {value}
+                                <span className={`text-[15px] ml-1.5 font-bold ${isSolid ? 'text-white/40' : 'text-slate-400'}`}>人</span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+</body></html>
